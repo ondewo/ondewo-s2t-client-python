@@ -1624,6 +1624,7 @@ class AcousticModels(_message.Message):
     S2T_CLOUD_SERVICE_GOOGLE_FIELD_NUMBER: _builtins.int
     S2T_CLOUD_SERVICE_MICROSOFT_FIELD_NUMBER: _builtins.int
     PARAKEET_FIELD_NUMBER: _builtins.int
+    NEMOTRON_STREAMING_FIELD_NUMBER: _builtins.int
     type: _builtins.str
     """Type of the acoustic model."""
     @_builtins.property
@@ -1662,6 +1663,12 @@ class AcousticModels(_message.Message):
     def parakeet(self) -> Global___Parakeet:
         """Configuration for the Parakeet model."""
 
+    @_builtins.property
+    def nemotron_streaming(self) -> Global___NemotronStreaming:
+        """Configuration for native cache-aware streaming of nemotron-3.5-asr-streaming (acoustic model type
+        <code>nemotron_streaming</code>). Set only on a pipeline of that type; unset on every other pipeline.
+        """
+
     def __init__(
         self,
         *,
@@ -1675,10 +1682,11 @@ class AcousticModels(_message.Message):
         s2t_cloud_service_google: Global___S2tCloudServiceGoogle | None = ...,
         s2t_cloud_service_microsoft: Global___S2tCloudServiceMicrosoft | None = ...,
         parakeet: Global___Parakeet | None = ...,
+        nemotron_streaming: Global___NemotronStreaming | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["parakeet", b"parakeet", "s2t_cloud_service_amazon", b"s2t_cloud_service_amazon", "s2t_cloud_service_deepgram", b"s2t_cloud_service_deepgram", "s2t_cloud_service_google", b"s2t_cloud_service_google", "s2t_cloud_service_microsoft", b"s2t_cloud_service_microsoft", "wav2vec", b"wav2vec", "wav2vec_triton", b"wav2vec_triton", "whisper", b"whisper", "whisper_triton", b"whisper_triton"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["nemotron_streaming", b"nemotron_streaming", "parakeet", b"parakeet", "s2t_cloud_service_amazon", b"s2t_cloud_service_amazon", "s2t_cloud_service_deepgram", b"s2t_cloud_service_deepgram", "s2t_cloud_service_google", b"s2t_cloud_service_google", "s2t_cloud_service_microsoft", b"s2t_cloud_service_microsoft", "wav2vec", b"wav2vec", "wav2vec_triton", b"wav2vec_triton", "whisper", b"whisper", "whisper_triton", b"whisper_triton"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["parakeet", b"parakeet", "s2t_cloud_service_amazon", b"s2t_cloud_service_amazon", "s2t_cloud_service_deepgram", b"s2t_cloud_service_deepgram", "s2t_cloud_service_google", b"s2t_cloud_service_google", "s2t_cloud_service_microsoft", b"s2t_cloud_service_microsoft", "type", b"type", "wav2vec", b"wav2vec", "wav2vec_triton", b"wav2vec_triton", "whisper", b"whisper", "whisper_triton", b"whisper_triton"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["nemotron_streaming", b"nemotron_streaming", "parakeet", b"parakeet", "s2t_cloud_service_amazon", b"s2t_cloud_service_amazon", "s2t_cloud_service_deepgram", b"s2t_cloud_service_deepgram", "s2t_cloud_service_google", b"s2t_cloud_service_google", "s2t_cloud_service_microsoft", b"s2t_cloud_service_microsoft", "type", b"type", "wav2vec", b"wav2vec", "wav2vec_triton", b"wav2vec_triton", "whisper", b"whisper", "whisper_triton", b"whisper_triton"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -2088,6 +2096,122 @@ class Parakeet(_message.Message):
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___Parakeet: _TypeAlias = Parakeet  # noqa: Y015
+
+@_typing.final
+class NemotronStreaming(_message.Message):
+    """<p>NemotronStreaming contains the configuration of native cache-aware streaming of nemotron-3.5-asr-streaming on Triton (acoustic model type <code>nemotron_streaming</code>): a stream keeps one Triton sequence per utterance open on the streaming model and sends every audio chunk to it once, instead of re-transcribing the growing utterance. The offline model serves everything else: the fallback when a sequence fails, the word timings of a final, and the non-streaming endpoints. Both models must be served by the same Triton inference server.</p>"""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    TRITON_MODEL_NAME_FIELD_NUMBER: _builtins.int
+    TRITON_MODEL_VERSION_FIELD_NUMBER: _builtins.int
+    OFFLINE_TRITON_MODEL_NAME_FIELD_NUMBER: _builtins.int
+    OFFLINE_TRITON_MODEL_VERSION_FIELD_NUMBER: _builtins.int
+    CHECK_STATUS_TIMEOUT_FIELD_NUMBER: _builtins.int
+    TRITON_SERVER_HOST_FIELD_NUMBER: _builtins.int
+    TRITON_SERVER_PORT_FIELD_NUMBER: _builtins.int
+    LANGUAGE_FIELD_NUMBER: _builtins.int
+    LOOKAHEAD_FIELD_NUMBER: _builtins.int
+    WORD_TIMING_FIELD_NUMBER: _builtins.int
+    FINAL_FROM_OFFLINE_FIELD_NUMBER: _builtins.int
+    APPLY_TRANSCRIBE_NOT_FINAL_PERIOD_FIELD_NUMBER: _builtins.int
+    REQUEST_TIMEOUT_SECONDS_FIELD_NUMBER: _builtins.int
+    triton_model_name: _builtins.str
+    """Name of the Triton streaming model (sequence batcher; inputs <code>audio_chunk</code>, <code>language</code>,
+    <code>lookahead</code>, output <code>transcription</code>: the whole text of the sequence so far).
+    """
+    triton_model_version: _builtins.str
+    """Version of the Triton streaming model. Unset: &quot;1&quot;."""
+    offline_triton_model_name: _builtins.str
+    """Name of the Triton offline model, with the input and output contract of the Parakeet model."""
+    offline_triton_model_version: _builtins.str
+    """Version of the Triton offline model. Unset: &quot;1&quot;."""
+    check_status_timeout: _builtins.int
+    """Timeout in seconds for checking the status of both models at start-up. Unset: 2."""
+    triton_server_host: _builtins.str
+    """Host name of the triton inference server that serves both models"""
+    triton_server_port: _builtins.int
+    """Port number of the triton inference server that serves both models. Unset: 8001."""
+    language: _builtins.str
+    """Language prompt sent at the start of each sequence: a locale of the model (BCP-47, e.g. &apos;de-DE&apos;)
+    or &apos;auto&apos;. Unset: &apos;de-DE&apos;.
+    """
+    lookahead: _builtins.int
+    """Right context of the streaming model in 80 ms frames (0, 3, 6 or 13), sent at the start of each sequence.
+    Unset: the default of the model.
+    """
+    word_timing: _builtins.str
+    """Where the word timings of a final come from: &apos;offline&apos; (one offline transcription of the utterance,
+    run concurrently with the end of the sequence, only when the client asks for word timings) or
+    &apos;none&apos; (no word timings). Unset: &apos;offline&apos;.
+    """
+    final_from_offline: _builtins.bool
+    """Take the text of every final from the offline transcription too (one offline call per final, whether or not
+    word timings are asked for). Defaults to false: the final is the text of the streaming model.
+    """
+    apply_transcribe_not_final_period: _builtins.bool
+    """Emit a non-final transcription at most once per <code>transcribe_not_final_period_seconds</code> of audio.
+    Defaults to false: a non-final transcription after every processed audio chunk whose text changed.
+    """
+    request_timeout_seconds: _builtins.float
+    """Client timeout in seconds of one request to the streaming model; a timeout counts as a failure of the
+    sequence (fallback to the offline model). Must be positive. Unset: 10.
+    """
+    def __init__(
+        self,
+        *,
+        triton_model_name: _builtins.str = ...,
+        triton_model_version: _builtins.str | None = ...,
+        offline_triton_model_name: _builtins.str = ...,
+        offline_triton_model_version: _builtins.str | None = ...,
+        check_status_timeout: _builtins.int | None = ...,
+        triton_server_host: _builtins.str = ...,
+        triton_server_port: _builtins.int | None = ...,
+        language: _builtins.str | None = ...,
+        lookahead: _builtins.int | None = ...,
+        word_timing: _builtins.str | None = ...,
+        final_from_offline: _builtins.bool = ...,
+        apply_transcribe_not_final_period: _builtins.bool = ...,
+        request_timeout_seconds: _builtins.float | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["_check_status_timeout", b"_check_status_timeout", "_language", b"_language", "_lookahead", b"_lookahead", "_offline_triton_model_version", b"_offline_triton_model_version", "_request_timeout_seconds", b"_request_timeout_seconds", "_triton_model_version", b"_triton_model_version", "_triton_server_port", b"_triton_server_port", "_word_timing", b"_word_timing", "check_status_timeout", b"check_status_timeout", "language", b"language", "lookahead", b"lookahead", "offline_triton_model_version", b"offline_triton_model_version", "request_timeout_seconds", b"request_timeout_seconds", "triton_model_version", b"triton_model_version", "triton_server_port", b"triton_server_port", "word_timing", b"word_timing"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["_check_status_timeout", b"_check_status_timeout", "_language", b"_language", "_lookahead", b"_lookahead", "_offline_triton_model_version", b"_offline_triton_model_version", "_request_timeout_seconds", b"_request_timeout_seconds", "_triton_model_version", b"_triton_model_version", "_triton_server_port", b"_triton_server_port", "_word_timing", b"_word_timing", "apply_transcribe_not_final_period", b"apply_transcribe_not_final_period", "check_status_timeout", b"check_status_timeout", "final_from_offline", b"final_from_offline", "language", b"language", "lookahead", b"lookahead", "offline_triton_model_name", b"offline_triton_model_name", "offline_triton_model_version", b"offline_triton_model_version", "request_timeout_seconds", b"request_timeout_seconds", "triton_model_name", b"triton_model_name", "triton_model_version", b"triton_model_version", "triton_server_host", b"triton_server_host", "triton_server_port", b"triton_server_port", "word_timing", b"word_timing"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    _WhichOneofReturnType__check_status_timeout: _TypeAlias = _typing.Literal["check_status_timeout"]  # noqa: Y015
+    _WhichOneofArgType__check_status_timeout: _TypeAlias = _typing.Literal["_check_status_timeout", b"_check_status_timeout"]  # noqa: Y015
+    _WhichOneofReturnType__language: _TypeAlias = _typing.Literal["language"]  # noqa: Y015
+    _WhichOneofArgType__language: _TypeAlias = _typing.Literal["_language", b"_language"]  # noqa: Y015
+    _WhichOneofReturnType__lookahead: _TypeAlias = _typing.Literal["lookahead"]  # noqa: Y015
+    _WhichOneofArgType__lookahead: _TypeAlias = _typing.Literal["_lookahead", b"_lookahead"]  # noqa: Y015
+    _WhichOneofReturnType__offline_triton_model_version: _TypeAlias = _typing.Literal["offline_triton_model_version"]  # noqa: Y015
+    _WhichOneofArgType__offline_triton_model_version: _TypeAlias = _typing.Literal["_offline_triton_model_version", b"_offline_triton_model_version"]  # noqa: Y015
+    _WhichOneofReturnType__request_timeout_seconds: _TypeAlias = _typing.Literal["request_timeout_seconds"]  # noqa: Y015
+    _WhichOneofArgType__request_timeout_seconds: _TypeAlias = _typing.Literal["_request_timeout_seconds", b"_request_timeout_seconds"]  # noqa: Y015
+    _WhichOneofReturnType__triton_model_version: _TypeAlias = _typing.Literal["triton_model_version"]  # noqa: Y015
+    _WhichOneofArgType__triton_model_version: _TypeAlias = _typing.Literal["_triton_model_version", b"_triton_model_version"]  # noqa: Y015
+    _WhichOneofReturnType__triton_server_port: _TypeAlias = _typing.Literal["triton_server_port"]  # noqa: Y015
+    _WhichOneofArgType__triton_server_port: _TypeAlias = _typing.Literal["_triton_server_port", b"_triton_server_port"]  # noqa: Y015
+    _WhichOneofReturnType__word_timing: _TypeAlias = _typing.Literal["word_timing"]  # noqa: Y015
+    _WhichOneofArgType__word_timing: _TypeAlias = _typing.Literal["_word_timing", b"_word_timing"]  # noqa: Y015
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__check_status_timeout) -> _WhichOneofReturnType__check_status_timeout | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__language) -> _WhichOneofReturnType__language | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__lookahead) -> _WhichOneofReturnType__lookahead | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__offline_triton_model_version) -> _WhichOneofReturnType__offline_triton_model_version | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__request_timeout_seconds) -> _WhichOneofReturnType__request_timeout_seconds | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__triton_model_version) -> _WhichOneofReturnType__triton_model_version | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__triton_server_port) -> _WhichOneofReturnType__triton_server_port | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__word_timing) -> _WhichOneofReturnType__word_timing | None: ...
+
+Global___NemotronStreaming: _TypeAlias = NemotronStreaming  # noqa: Y015
 
 @_typing.final
 class PtFiles(_message.Message):
