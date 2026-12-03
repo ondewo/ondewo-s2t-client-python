@@ -739,6 +739,7 @@ class TranscriptionReturnOptions(_message.Message):
     RETURN_ALTERNATIVE_WORDS_NR_FIELD_NUMBER: _builtins.int
     RETURN_WORD_TIMING_FIELD_NUMBER: _builtins.int
     RETURN_END_OF_SPEECH_CANDIDATE_FIELD_NUMBER: _builtins.int
+    RETURN_PROCESSING_METRICS_FIELD_NUMBER: _builtins.int
     return_start_of_speech: _builtins.bool
     """should server make response indicating that the beginning of the speech was detected"""
     return_audio: _builtins.bool
@@ -764,6 +765,18 @@ class TranscriptionReturnOptions(_message.Message):
     replaces every return option at once and must repeat this field, or the candidate stops for the rest of the
     stream. Defaults to false: no candidate is sent, exactly as before this field existed.
     """
+    return_processing_metrics: _builtins.bool
+    """Optional. Whether the server reports what each of its processing steps measured and decided
+    (<code>ProcessingMetrics</code>): audio pre-processing, voice activity detection, acoustic model calls, word
+    timing, turn detection, target speaker detection, post-processing and the response itself, each with its
+    latency, its score and threshold where the component has one, and its decision. Used in TranscribeStream
+    (<code>TranscribeStreamResponse.processing_metrics</code>) and TranscribeFile
+    (<code>TranscribeFileResponse.processing_metrics</code>). Meant for diagnosis and benchmarks; the server measures
+    with timers only and makes no extra model call for it. Fixed per stream like
+    <code>return_end_of_speech_candidate</code>: a later <code>return_options</code> block replaces every return
+    option at once and must repeat this field. Defaults to false: no metrics are collected or sent, exactly as
+    before this field existed. (Field 10 is <code>return_turn_decisions</code> of ondewo-s2t-api 7.7.0.)
+    """
     def __init__(
         self,
         *,
@@ -776,10 +789,11 @@ class TranscriptionReturnOptions(_message.Message):
         return_alternative_words_nr: _builtins.int = ...,
         return_word_timing: _builtins.bool = ...,
         return_end_of_speech_candidate: _builtins.bool = ...,
+        return_processing_metrics: _builtins.bool = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["return_alternative_transcriptions", b"return_alternative_transcriptions", "return_alternative_transcriptions_nr", b"return_alternative_transcriptions_nr", "return_alternative_words", b"return_alternative_words", "return_alternative_words_nr", b"return_alternative_words_nr", "return_audio", b"return_audio", "return_confidence_score", b"return_confidence_score", "return_end_of_speech_candidate", b"return_end_of_speech_candidate", "return_start_of_speech", b"return_start_of_speech", "return_word_timing", b"return_word_timing"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["return_alternative_transcriptions", b"return_alternative_transcriptions", "return_alternative_transcriptions_nr", b"return_alternative_transcriptions_nr", "return_alternative_words", b"return_alternative_words", "return_alternative_words_nr", b"return_alternative_words_nr", "return_audio", b"return_audio", "return_confidence_score", b"return_confidence_score", "return_end_of_speech_candidate", b"return_end_of_speech_candidate", "return_processing_metrics", b"return_processing_metrics", "return_start_of_speech", b"return_start_of_speech", "return_word_timing", b"return_word_timing"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -1100,6 +1114,7 @@ class TranscribeStreamResponse(_message.Message):
     UTTERANCE_START_FIELD_NUMBER: _builtins.int
     AUDIO_UUID_FIELD_NUMBER: _builtins.int
     END_OF_SPEECH_CANDIDATE_FIELD_NUMBER: _builtins.int
+    PROCESSING_METRICS_FIELD_NUMBER: _builtins.int
     CONFIG_FIELD_NUMBER: _builtins.int
     time: _builtins.float
     """The time the transcription took"""
@@ -1134,6 +1149,17 @@ class TranscribeStreamResponse(_message.Message):
         """List of transcriptions with confidence level"""
 
     @_builtins.property
+    def processing_metrics(self) -> Global___ProcessingMetrics:
+        """What the server's processing steps measured and decided for this response. Sent only when the request set
+        <code>TranscriptionReturnOptions.return_processing_metrics</code>, on every response of the stream. A non-final
+        response carries the steps recorded since the previous response; a final carries every step of its utterance,
+        i.e. every step since the previous final, including those already sent on the utterance's non-final responses,
+        so a final alone describes its utterance completely. Steps of chunks that sent no response (silence between
+        utterances, a buffered chunk) are carried by the next response. Unset otherwise. (Field 10 is
+        <code>turn_decision</code> of ondewo-s2t-api 7.7.0.)
+        """
+
+    @_builtins.property
     def config(self) -> Global___TranscribeRequestConfig:
         """The configuration for the transcription"""
 
@@ -1148,11 +1174,12 @@ class TranscribeStreamResponse(_message.Message):
         utterance_start: _builtins.bool = ...,
         audio_uuid: _builtins.str = ...,
         end_of_speech_candidate: _builtins.bool = ...,
+        processing_metrics: Global___ProcessingMetrics | None = ...,
         config: Global___TranscribeRequestConfig | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["config", b"config", "oneof_config", b"oneof_config"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["config", b"config", "oneof_config", b"oneof_config", "processing_metrics", b"processing_metrics"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["audio", b"audio", "audio_uuid", b"audio_uuid", "config", b"config", "end_of_speech_candidate", b"end_of_speech_candidate", "final", b"final", "oneof_config", b"oneof_config", "return_audio", b"return_audio", "time", b"time", "transcriptions", b"transcriptions", "utterance_start", b"utterance_start"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["audio", b"audio", "audio_uuid", b"audio_uuid", "config", b"config", "end_of_speech_candidate", b"end_of_speech_candidate", "final", b"final", "oneof_config", b"oneof_config", "processing_metrics", b"processing_metrics", "return_audio", b"return_audio", "time", b"time", "transcriptions", b"transcriptions", "utterance_start", b"utterance_start"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     _WhichOneofReturnType_oneof_config: _TypeAlias = _typing.Literal["config"]  # noqa: Y015
     _WhichOneofArgType_oneof_config: _TypeAlias = _typing.Literal["oneof_config", b"oneof_config"]  # noqa: Y015
@@ -1202,6 +1229,7 @@ class TranscribeFileResponse(_message.Message):
     TRANSCRIPTIONS_FIELD_NUMBER: _builtins.int
     TIME_FIELD_NUMBER: _builtins.int
     AUDIO_UUID_FIELD_NUMBER: _builtins.int
+    PROCESSING_METRICS_FIELD_NUMBER: _builtins.int
     time: _builtins.float
     """The time the transcription took"""
     audio_uuid: _builtins.str
@@ -1210,20 +1238,177 @@ class TranscribeFileResponse(_message.Message):
     def transcriptions(self) -> _containers.RepeatedCompositeFieldContainer[Global___Transcription]:
         """List of transcriptions with confidence level"""
 
+    @_builtins.property
+    def processing_metrics(self) -> Global___ProcessingMetrics:
+        """What the server's processing steps measured and decided for this file: every step of the request. Sent only
+        when the request set <code>TranscriptionReturnOptions.return_processing_metrics</code>; unset otherwise.
+        """
+
     def __init__(
         self,
         *,
         transcriptions: _abc.Iterable[Global___Transcription] | None = ...,
         time: _builtins.float = ...,
         audio_uuid: _builtins.str = ...,
+        processing_metrics: Global___ProcessingMetrics | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["processing_metrics", b"processing_metrics"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["audio_uuid", b"audio_uuid", "time", b"time", "transcriptions", b"transcriptions"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["audio_uuid", b"audio_uuid", "processing_metrics", b"processing_metrics", "time", b"time", "transcriptions", b"transcriptions"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___TranscribeFileResponse: _TypeAlias = TranscribeFileResponse  # noqa: Y015
+
+@_typing.final
+class ProcessingMetrics(_message.Message):
+    """///////////////////////
+    PROCESSING METRICS  //
+    ///////////////////////
+
+    <p>ProcessingMetrics are the measurements and decisions of the server's processing steps for one response
+    (<code>TranscribeStreamResponse.processing_metrics</code>, <code>TranscribeFileResponse.processing_metrics</code>),
+    requested with <code>TranscriptionReturnOptions.return_processing_metrics</code>. Each step is one call of one
+    component, in the order the server ran them. The server collects them with timers only, at no extra model call.</p>
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    STEPS_FIELD_NUMBER: _builtins.int
+    DROPPED_STEPS_FIELD_NUMBER: _builtins.int
+    AUDIO_RECEIVED_SECONDS_FIELD_NUMBER: _builtins.int
+    ELAPSED_SECONDS_FIELD_NUMBER: _builtins.int
+    dropped_steps: _builtins.int
+    """Steps recorded but not sent, because the steps of one utterance exceeded the server's cap (the oldest ones are
+    dropped first, e.g. voice activity searches of a long silence). 0 normally.
+    """
+    audio_received_seconds: _builtins.float
+    """Seconds of audio the server had received when it built this response (TranscribeFile: the file's duration)."""
+    elapsed_seconds: _builtins.float
+    """Seconds since the request started (the stream's first request, or the file request) when the server built
+    this response. For a client that streams in real time, <code>elapsed_seconds - audio_received_seconds</code> is
+    how far the server lags behind the audio.
+    """
+    @_builtins.property
+    def steps(self) -> _containers.RepeatedCompositeFieldContainer[Global___ProcessingStep]:
+        """The steps, in the order they started. Which steps a response carries: see the field that holds this message."""
+
+    def __init__(
+        self,
+        *,
+        steps: _abc.Iterable[Global___ProcessingStep] | None = ...,
+        dropped_steps: _builtins.int = ...,
+        audio_received_seconds: _builtins.float = ...,
+        elapsed_seconds: _builtins.float = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["audio_received_seconds", b"audio_received_seconds", "dropped_steps", b"dropped_steps", "elapsed_seconds", b"elapsed_seconds", "steps", b"steps"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ProcessingMetrics: _TypeAlias = ProcessingMetrics  # noqa: Y015
+
+@_typing.final
+class ProcessingStep(_message.Message):
+    """<p>ProcessingStep is one call of one processing component of the server: what it took, what it scored and what
+    it decided. The component and step names and the decision values are listed in the ondewo-s2t documentation
+    (<code>docs/PROCESSING_METRICS.md</code>); a newer server may add names, so a client must accept unknown ones.</p>
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    @_typing.final
+    class DetailsEntry(_message.Message):
+        DESCRIPTOR: _descriptor.Descriptor
+
+        KEY_FIELD_NUMBER: _builtins.int
+        VALUE_FIELD_NUMBER: _builtins.int
+        key: _builtins.str
+        value: _builtins.str
+        def __init__(
+            self,
+            *,
+            key: _builtins.str = ...,
+            value: _builtins.str = ...,
+        ) -> None: ...
+        _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+        def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+        _ClearFieldArgType: _TypeAlias = _typing.Literal["key", b"key", "value", b"value"]  # noqa: Y015
+        def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+        def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+    COMPONENT_FIELD_NUMBER: _builtins.int
+    STEP_FIELD_NUMBER: _builtins.int
+    STREAM_TIME_SECONDS_FIELD_NUMBER: _builtins.int
+    START_SECONDS_FIELD_NUMBER: _builtins.int
+    DURATION_MS_FIELD_NUMBER: _builtins.int
+    SCORE_FIELD_NUMBER: _builtins.int
+    THRESHOLD_FIELD_NUMBER: _builtins.int
+    DECISION_FIELD_NUMBER: _builtins.int
+    DETAILS_FIELD_NUMBER: _builtins.int
+    component: _builtins.str
+    """The component, e.g. <code>preprocessing</code>, <code>vad</code>, <code>acoustic_model</code>,
+    <code>word_timing</code>, <code>turn_detection</code>, <code>target_speaker_detection</code>,
+    <code>postprocessing</code>, <code>utterance</code>, <code>response</code>.
+    """
+    step: _builtins.str
+    """The step within the component, e.g. <code>end_search</code> of <code>vad</code>, <code>partial</code> or
+    <code>final</code> of <code>acoustic_model</code>, <code>verdict</code> of <code>turn_detection</code>.
+    """
+    stream_time_seconds: _builtins.float
+    """Seconds of audio of the stream the server had processed when the step ran (the end of the newest processed
+    chunk; TranscribeFile: the file's duration).
+    """
+    start_seconds: _builtins.float
+    """When the step started, in seconds since the request started."""
+    duration_ms: _builtins.float
+    """How long the step took, in milliseconds (wall clock, including waiting for a remote model)."""
+    score: _builtins.float
+    """The component's score where it has one: the end-of-turn probability of a turn detector, the speaker
+    similarity of target speaker detection, the confidence of an acoustic model that returns one. Unset otherwise.
+    """
+    threshold: _builtins.float
+    """The threshold the score was compared with, where the decision is a threshold on the score. Unset otherwise."""
+    decision: _builtins.str
+    """What the step decided, e.g. <code>found</code> / <code>not_found</code> (voice activity detection),
+    <code>finished</code> / <code>not_finished</code> (turn detection), <code>accepted</code> /
+    <code>rejected</code> (target speaker detection), <code>changed</code> / <code>unchanged</code>
+    (post-processing). Empty for a step that only measures.
+    """
+    @_builtins.property
+    def details(self) -> _containers.ScalarMap[_builtins.str, _builtins.str]:
+        """Further measurements of the step as text, e.g. <code>audio_seconds</code>, <code>model</code>,
+        <code>boundary_seconds</code>. Never the transcription or any other content of the caller's speech.
+        """
+
+    def __init__(
+        self,
+        *,
+        component: _builtins.str = ...,
+        step: _builtins.str = ...,
+        stream_time_seconds: _builtins.float = ...,
+        start_seconds: _builtins.float = ...,
+        duration_ms: _builtins.float = ...,
+        score: _builtins.float | None = ...,
+        threshold: _builtins.float | None = ...,
+        decision: _builtins.str = ...,
+        details: _abc.Mapping[_builtins.str, _builtins.str] | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["_score", b"_score", "_threshold", b"_threshold", "score", b"score", "threshold", b"threshold"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["_score", b"_score", "_threshold", b"_threshold", "component", b"component", "decision", b"decision", "details", b"details", "duration_ms", b"duration_ms", "score", b"score", "start_seconds", b"start_seconds", "step", b"step", "stream_time_seconds", b"stream_time_seconds", "threshold", b"threshold"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    _WhichOneofReturnType__score: _TypeAlias = _typing.Literal["score"]  # noqa: Y015
+    _WhichOneofArgType__score: _TypeAlias = _typing.Literal["_score", b"_score"]  # noqa: Y015
+    _WhichOneofReturnType__threshold: _TypeAlias = _typing.Literal["threshold"]  # noqa: Y015
+    _WhichOneofArgType__threshold: _TypeAlias = _typing.Literal["_threshold", b"_threshold"]  # noqa: Y015
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__score) -> _WhichOneofReturnType__score | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__threshold) -> _WhichOneofReturnType__threshold | None: ...
+
+Global___ProcessingStep: _TypeAlias = ProcessingStep  # noqa: Y015
 
 @_typing.final
 class S2tPipelineId(_message.Message):
