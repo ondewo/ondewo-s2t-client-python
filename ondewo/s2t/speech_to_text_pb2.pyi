@@ -308,6 +308,7 @@ class TranscribeRequestConfig(_message.Message):
     TASK_FIELD_NUMBER: _builtins.int
     S2T_SERVICE_CONFIG_FIELD_NUMBER: _builtins.int
     S2T_CLOUD_PROVIDER_CONFIG_FIELD_NUMBER: _builtins.int
+    ACOUSTIC_MODEL_LOOKAHEAD_FIELD_NUMBER: _builtins.int
     s2t_pipeline_id: _builtins.str
     """Required. id of the pipeline (model setup) that will generate audio"""
     decoding: Global___Decoding.ValueType
@@ -315,9 +316,24 @@ class TranscribeRequestConfig(_message.Message):
     language_model_name: _builtins.str
     """Name of the language model"""
     language: _builtins.str
-    """Optional. Specify language of transcription to return"""
+    """Optional. Specify language of transcription to return. For a multilingual acoustic model the language of the
+    audio: a locale such as &apos;de-DE&apos; (nemotron-3.5-asr-streaming: one of its 40 locales, or a bare code such
+    as &apos;de&apos;). Nemotron also takes &apos;auto&apos;: the model detects the language itself and every
+    transcription returns it in <code>Transcription.detected_language</code>. Unset: the language of the pipeline.
+    A language the acoustic model does not support is refused (INVALID_ARGUMENT).
+    """
     task: _builtins.str
     """Optional. Specify task of s2t model, e.g. &apos;transcribe&apos; and &apos;translate&apos;"""
+    acoustic_model_lookahead: _builtins.int
+    """Optional. The lookahead of a streaming acoustic model: its right attention context in encoder frames, which sets
+    the size of the audio chunk the model needs before it emits text, and so its latency (the larger, the more
+    accurate). nemotron-3.5-asr-streaming (pipelines of acoustic model type <code>nemotron_streaming</code>, and
+    type <code>parakeet</code> pipelines served by a nemotron Triton model) has 80 ms frames and supports
+    0 (80 ms chunk), 1 (160 ms), 3 (320 ms), 6 (560 ms) and 13 (1120 ms). Unset: the lookahead of the pipeline.
+    A value the acoustic model does not support, or any value for an acoustic model without a lookahead, is
+    refused (INVALID_ARGUMENT). Not to be confused with <code>UtteranceDetectionOptions.min_audio_chunk_size</code>,
+    the cadence at which the server processes the audio of a stream.
+    """
     @_builtins.property
     def post_processing(self) -> Global___PostProcessingOptions:
         """The postprocessing options"""
@@ -389,11 +405,14 @@ class TranscribeRequestConfig(_message.Message):
         task: _builtins.str | None = ...,
         s2t_service_config: _struct_pb2.Struct | None = ...,
         s2t_cloud_provider_config: Global___S2tCloudProviderConfig | None = ...,
+        acoustic_model_lookahead: _builtins.int | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_service_config", b"s2t_service_config", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead", "_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "acoustic_model_lookahead", b"acoustic_model_lookahead", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_service_config", b"s2t_service_config", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "decoding", b"decoding", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_pipeline_id", b"s2t_pipeline_id", "s2t_service_config", b"s2t_service_config", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead", "_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "acoustic_model_lookahead", b"acoustic_model_lookahead", "decoding", b"decoding", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_pipeline_id", b"s2t_pipeline_id", "s2t_service_config", b"s2t_service_config", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    _WhichOneofReturnType__acoustic_model_lookahead: _TypeAlias = _typing.Literal["acoustic_model_lookahead"]  # noqa: Y015
+    _WhichOneofArgType__acoustic_model_lookahead: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead"]  # noqa: Y015
     _WhichOneofReturnType__language: _TypeAlias = _typing.Literal["language"]  # noqa: Y015
     _WhichOneofArgType__language: _TypeAlias = _typing.Literal["_language", b"_language"]  # noqa: Y015
     _WhichOneofReturnType__s2t_cloud_provider_config: _TypeAlias = _typing.Literal["s2t_cloud_provider_config"]  # noqa: Y015
@@ -412,6 +431,8 @@ class TranscribeRequestConfig(_message.Message):
     _WhichOneofArgType_oneof_utterance_detection: _TypeAlias = _typing.Literal["oneof_utterance_detection", b"oneof_utterance_detection"]  # noqa: Y015
     _WhichOneofReturnType_voice_activity_detection: _TypeAlias = _typing.Literal["pyannote"]  # noqa: Y015
     _WhichOneofArgType_voice_activity_detection: _TypeAlias = _typing.Literal["voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__acoustic_model_lookahead) -> _WhichOneofReturnType__acoustic_model_lookahead | None: ...
     @_typing.overload
     def WhichOneof(self, oneof_group: _WhichOneofArgType__language) -> _WhichOneofReturnType__language | None: ...
     @_typing.overload
@@ -911,11 +932,19 @@ class Transcription(_message.Message):
     CONFIDENCE_SCORE_FIELD_NUMBER: _builtins.int
     WORDS_FIELD_NUMBER: _builtins.int
     ALTERNATIVES_FIELD_NUMBER: _builtins.int
+    DETECTED_LANGUAGE_FIELD_NUMBER: _builtins.int
     transcription: _builtins.str
     """The transcribed text"""
     confidence_score: _builtins.float
     """The corresponding confidence score. The confidence estimate between 0.0 and 1.0. A higher number
     indicates an estimated greater likelihood that the recognized words are correct.
+    """
+    detected_language: _builtins.str
+    """The language the acoustic model detected in the audio of this transcription, as a locale such as
+    &apos;de-DE&apos;. Set by acoustic models that detect the language (nemotron-3.5-asr-streaming, mainly with
+    <code>TranscribeRequestConfig.language</code> &apos;auto&apos;: the language of the last sentence it
+    finished, after its terminal punctuation). Empty when the model detected none (e.g. no sentence finished yet in
+    a non-final transcription) or does not detect languages.
     """
     @_builtins.property
     def words(self) -> _containers.RepeatedCompositeFieldContainer[Global___WordDetail]:
@@ -932,10 +961,11 @@ class Transcription(_message.Message):
         confidence_score: _builtins.float = ...,
         words: _abc.Iterable[Global___WordDetail] | None = ...,
         alternatives: _abc.Iterable[Global___TranscriptionAlternative] | None = ...,
+        detected_language: _builtins.str = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["alternatives", b"alternatives", "confidence_score", b"confidence_score", "transcription", b"transcription", "words", b"words"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["alternatives", b"alternatives", "confidence_score", b"confidence_score", "detected_language", b"detected_language", "transcription", b"transcription", "words", b"words"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -2118,7 +2148,8 @@ class NemotronStreaming(_message.Message):
     REQUEST_TIMEOUT_SECONDS_FIELD_NUMBER: _builtins.int
     triton_model_name: _builtins.str
     """Name of the Triton streaming model (sequence batcher; inputs <code>audio_chunk</code>, <code>language</code>,
-    <code>lookahead</code>, output <code>transcription</code>: the whole text of the sequence so far).
+    <code>lookahead</code>, output <code>transcription</code>: the whole text of the sequence so far, and
+    optionally <code>detected_language</code>).
     """
     triton_model_version: _builtins.str
     """Version of the Triton streaming model. Unset: &quot;1&quot;."""
@@ -2134,11 +2165,13 @@ class NemotronStreaming(_message.Message):
     """Port number of the triton inference server that serves both models. Unset: 8001."""
     language: _builtins.str
     """Language prompt sent at the start of each sequence: a locale of the model (BCP-47, e.g. &apos;de-DE&apos;)
-    or &apos;auto&apos;. Unset: &apos;de-DE&apos;.
+    or &apos;auto&apos;. Unset: &apos;de-DE&apos;. A request overrides it with
+    <code>TranscribeRequestConfig.language</code>.
     """
     lookahead: _builtins.int
-    """Right context of the streaming model in 80 ms frames (0, 3, 6 or 13), sent at the start of each sequence.
-    Unset: the default of the model.
+    """Right context of the streaming model in 80 ms frames (0, 1, 3, 6 or 13; chunks of 80, 160, 320, 560 or
+    1120 ms), sent at the start of each sequence. Unset: the default of the model. A request overrides it with
+    <code>TranscribeRequestConfig.acoustic_model_lookahead</code>.
     """
     word_timing: _builtins.str
     """Where the word timings of a final come from: &apos;offline&apos; (one offline transcription of the utterance,
