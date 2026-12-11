@@ -300,6 +300,7 @@ class TranscribeRequestConfig(_message.Message):
     POST_PROCESSING_FIELD_NUMBER: _builtins.int
     UTTERANCE_DETECTION_FIELD_NUMBER: _builtins.int
     PYANNOTE_FIELD_NUMBER: _builtins.int
+    SILERO_FIELD_NUMBER: _builtins.int
     RETURN_OPTIONS_FIELD_NUMBER: _builtins.int
     LANGUAGE_FIELD_NUMBER: _builtins.int
     TASK_FIELD_NUMBER: _builtins.int
@@ -341,7 +342,24 @@ class TranscribeRequestConfig(_message.Message):
 
     @_builtins.property
     def pyannote(self) -> Global___Pyannote:
-        """Voice activity detection with pyannote"""
+        """Voice activity detection with pyannote. Applies when the voice activity detection of the pipeline is
+        Pyannote. On a pipeline whose voice activity detection is Silero the server ignores these options (it logs a
+        warning) and keeps the pipeline&apos;s Silero settings: send <code>silero</code> there.
+        """
+
+    @_builtins.property
+    def silero(self) -> Global___Silero:
+        """Voice activity detection with silero. Applies when the voice activity detection of the pipeline is
+        Silero (e.g. the native nemotron streaming pipelines). Each field that is set overrides the pipeline value
+        for this request, an unset optional field keeps the pipeline value: <code>threshold</code> (in [0, 1]),
+        <code>min_speech_duration_ms</code>, <code>min_silence_duration_ms</code> and <code>speech_pad_ms</code>
+        (each &gt;= 0); a value out of range is refused (INVALID_ARGUMENT). <code>min_silence_duration_ms</code> also
+        sets the silence after which the server ends an utterance and the lower bound of the hold after a turn
+        judged not finished, as <code>Pyannote.min_duration_off</code> does on a Pyannote pipeline. <code>model_name</code>,
+        <code>min_audio_size</code>, <code>triton_server_host</code> and <code>triton_server_port</code> are not read
+        from a request: the pipeline&apos;s are used. On a pipeline whose voice activity detection is Pyannote these
+        options are refused (INVALID_ARGUMENT): send <code>pyannote</code> there.
+        """
 
     @_builtins.property
     def return_options(self) -> Global___TranscriptionReturnOptions:
@@ -397,6 +415,7 @@ class TranscribeRequestConfig(_message.Message):
         post_processing: Global___PostProcessingOptions | None = ...,
         utterance_detection: Global___UtteranceDetectionOptions | None = ...,
         pyannote: Global___Pyannote | None = ...,
+        silero: Global___Silero | None = ...,
         return_options: Global___TranscriptionReturnOptions | None = ...,
         language: _builtins.str | None = ...,
         task: _builtins.str | None = ...,
@@ -404,9 +423,9 @@ class TranscribeRequestConfig(_message.Message):
         s2t_cloud_provider_config: Global___S2tCloudProviderConfig | None = ...,
         acoustic_model_lookahead: _builtins.int | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead", "_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "acoustic_model_lookahead", b"acoustic_model_lookahead", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_service_config", b"s2t_service_config", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead", "_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "acoustic_model_lookahead", b"acoustic_model_lookahead", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_service_config", b"s2t_service_config", "silero", b"silero", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead", "_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "acoustic_model_lookahead", b"acoustic_model_lookahead", "decoding", b"decoding", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_pipeline_id", b"s2t_pipeline_id", "s2t_service_config", b"s2t_service_config", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead", "_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "acoustic_model_lookahead", b"acoustic_model_lookahead", "decoding", b"decoding", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_pipeline_id", b"s2t_pipeline_id", "s2t_service_config", b"s2t_service_config", "silero", b"silero", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     _WhichOneofReturnType__acoustic_model_lookahead: _TypeAlias = _typing.Literal["acoustic_model_lookahead"]  # noqa: Y015
     _WhichOneofArgType__acoustic_model_lookahead: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead"]  # noqa: Y015
@@ -426,7 +445,7 @@ class TranscribeRequestConfig(_message.Message):
     _WhichOneofArgType_oneof_return_options: _TypeAlias = _typing.Literal["oneof_return_options", b"oneof_return_options"]  # noqa: Y015
     _WhichOneofReturnType_oneof_utterance_detection: _TypeAlias = _typing.Literal["utterance_detection"]  # noqa: Y015
     _WhichOneofArgType_oneof_utterance_detection: _TypeAlias = _typing.Literal["oneof_utterance_detection", b"oneof_utterance_detection"]  # noqa: Y015
-    _WhichOneofReturnType_voice_activity_detection: _TypeAlias = _typing.Literal["pyannote"]  # noqa: Y015
+    _WhichOneofReturnType_voice_activity_detection: _TypeAlias = _typing.Literal["pyannote", "silero"]  # noqa: Y015
     _WhichOneofArgType_voice_activity_detection: _TypeAlias = _typing.Literal["voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
     @_typing.overload
     def WhichOneof(self, oneof_group: _WhichOneofArgType__acoustic_model_lookahead) -> _WhichOneofReturnType__acoustic_model_lookahead | None: ...
