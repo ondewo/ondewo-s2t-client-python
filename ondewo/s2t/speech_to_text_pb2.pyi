@@ -300,11 +300,13 @@ class TranscribeRequestConfig(_message.Message):
     POST_PROCESSING_FIELD_NUMBER: _builtins.int
     UTTERANCE_DETECTION_FIELD_NUMBER: _builtins.int
     PYANNOTE_FIELD_NUMBER: _builtins.int
+    SILERO_FIELD_NUMBER: _builtins.int
     RETURN_OPTIONS_FIELD_NUMBER: _builtins.int
     LANGUAGE_FIELD_NUMBER: _builtins.int
     TASK_FIELD_NUMBER: _builtins.int
     S2T_SERVICE_CONFIG_FIELD_NUMBER: _builtins.int
     S2T_CLOUD_PROVIDER_CONFIG_FIELD_NUMBER: _builtins.int
+    ACOUSTIC_MODEL_LOOKAHEAD_FIELD_NUMBER: _builtins.int
     s2t_pipeline_id: _builtins.str
     """Required. id of the pipeline (model setup) that will generate audio"""
     decoding: Global___Decoding.ValueType
@@ -312,9 +314,24 @@ class TranscribeRequestConfig(_message.Message):
     language_model_name: _builtins.str
     """Name of the language model"""
     language: _builtins.str
-    """Optional. Specify language of transcription to return"""
+    """Optional. Specify language of transcription to return. For a multilingual acoustic model the language of the
+    audio: a locale such as &apos;de-DE&apos; (nemotron-3.5-asr-streaming: one of its 40 locales, or a bare code such
+    as &apos;de&apos;). Nemotron also takes &apos;auto&apos;: the model detects the language itself and every
+    transcription returns it in <code>Transcription.detected_language</code>. Unset: the language of the pipeline.
+    A language the acoustic model does not support is refused (INVALID_ARGUMENT).
+    """
     task: _builtins.str
     """Optional. Specify task of s2t model, e.g. &apos;transcribe&apos; and &apos;translate&apos;"""
+    acoustic_model_lookahead: _builtins.int
+    """Optional. The lookahead of a streaming acoustic model: its right attention context in encoder frames, which sets
+    the size of the audio chunk the model needs before it emits text, and so its latency (the larger, the more
+    accurate). nemotron-3.5-asr-streaming (pipelines of acoustic model type <code>nemotron_streaming</code>, and
+    type <code>parakeet</code> pipelines served by a nemotron Triton model) has 80 ms frames and supports
+    0 (80 ms chunk), 1 (160 ms), 3 (320 ms), 6 (560 ms) and 13 (1120 ms). Unset: the lookahead of the pipeline.
+    A value the acoustic model does not support, or any value for an acoustic model without a lookahead, is
+    refused (INVALID_ARGUMENT). Not to be confused with <code>UtteranceDetectionOptions.min_audio_chunk_size</code>,
+    the cadence at which the server processes the audio of a stream.
+    """
     @_builtins.property
     def post_processing(self) -> Global___PostProcessingOptions:
         """The postprocessing options"""
@@ -325,7 +342,24 @@ class TranscribeRequestConfig(_message.Message):
 
     @_builtins.property
     def pyannote(self) -> Global___Pyannote:
-        """Voice activity detection with pyannote"""
+        """Voice activity detection with pyannote. Applies when the voice activity detection of the pipeline is
+        Pyannote. On a pipeline whose voice activity detection is Silero the server ignores these options (it logs a
+        warning) and keeps the pipeline&apos;s Silero settings: send <code>silero</code> there.
+        """
+
+    @_builtins.property
+    def silero(self) -> Global___Silero:
+        """Voice activity detection with silero. Applies when the voice activity detection of the pipeline is
+        Silero (e.g. the native nemotron streaming pipelines). Each field that is set overrides the pipeline value
+        for this request, an unset optional field keeps the pipeline value: <code>threshold</code> (in [0, 1]),
+        <code>min_speech_duration_ms</code>, <code>min_silence_duration_ms</code> and <code>speech_pad_ms</code>
+        (each &gt;= 0); a value out of range is refused (INVALID_ARGUMENT). <code>min_silence_duration_ms</code> also
+        sets the silence after which the server ends an utterance and the lower bound of the hold after a turn
+        judged not finished, as <code>Pyannote.min_duration_off</code> does on a Pyannote pipeline. <code>model_name</code>,
+        <code>min_audio_size</code>, <code>triton_server_host</code> and <code>triton_server_port</code> are not read
+        from a request: the pipeline&apos;s are used. On a pipeline whose voice activity detection is Pyannote these
+        options are refused (INVALID_ARGUMENT): send <code>pyannote</code> there.
+        """
 
     @_builtins.property
     def return_options(self) -> Global___TranscriptionReturnOptions:
@@ -381,16 +415,20 @@ class TranscribeRequestConfig(_message.Message):
         post_processing: Global___PostProcessingOptions | None = ...,
         utterance_detection: Global___UtteranceDetectionOptions | None = ...,
         pyannote: Global___Pyannote | None = ...,
+        silero: Global___Silero | None = ...,
         return_options: Global___TranscriptionReturnOptions | None = ...,
         language: _builtins.str | None = ...,
         task: _builtins.str | None = ...,
         s2t_service_config: _struct_pb2.Struct | None = ...,
         s2t_cloud_provider_config: Global___S2tCloudProviderConfig | None = ...,
+        acoustic_model_lookahead: _builtins.int | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_service_config", b"s2t_service_config", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead", "_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "acoustic_model_lookahead", b"acoustic_model_lookahead", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_service_config", b"s2t_service_config", "silero", b"silero", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "decoding", b"decoding", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_pipeline_id", b"s2t_pipeline_id", "s2t_service_config", b"s2t_service_config", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead", "_language", b"_language", "_s2t_cloud_provider_config", b"_s2t_cloud_provider_config", "_s2t_service_config", b"_s2t_service_config", "_task", b"_task", "acoustic_model_lookahead", b"acoustic_model_lookahead", "decoding", b"decoding", "language", b"language", "language_model_name", b"language_model_name", "oneof_language_model_name", b"oneof_language_model_name", "oneof_post_processing", b"oneof_post_processing", "oneof_return_options", b"oneof_return_options", "oneof_utterance_detection", b"oneof_utterance_detection", "post_processing", b"post_processing", "pyannote", b"pyannote", "return_options", b"return_options", "s2t_cloud_provider_config", b"s2t_cloud_provider_config", "s2t_pipeline_id", b"s2t_pipeline_id", "s2t_service_config", b"s2t_service_config", "silero", b"silero", "task", b"task", "utterance_detection", b"utterance_detection", "voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    _WhichOneofReturnType__acoustic_model_lookahead: _TypeAlias = _typing.Literal["acoustic_model_lookahead"]  # noqa: Y015
+    _WhichOneofArgType__acoustic_model_lookahead: _TypeAlias = _typing.Literal["_acoustic_model_lookahead", b"_acoustic_model_lookahead"]  # noqa: Y015
     _WhichOneofReturnType__language: _TypeAlias = _typing.Literal["language"]  # noqa: Y015
     _WhichOneofArgType__language: _TypeAlias = _typing.Literal["_language", b"_language"]  # noqa: Y015
     _WhichOneofReturnType__s2t_cloud_provider_config: _TypeAlias = _typing.Literal["s2t_cloud_provider_config"]  # noqa: Y015
@@ -407,8 +445,10 @@ class TranscribeRequestConfig(_message.Message):
     _WhichOneofArgType_oneof_return_options: _TypeAlias = _typing.Literal["oneof_return_options", b"oneof_return_options"]  # noqa: Y015
     _WhichOneofReturnType_oneof_utterance_detection: _TypeAlias = _typing.Literal["utterance_detection"]  # noqa: Y015
     _WhichOneofArgType_oneof_utterance_detection: _TypeAlias = _typing.Literal["oneof_utterance_detection", b"oneof_utterance_detection"]  # noqa: Y015
-    _WhichOneofReturnType_voice_activity_detection: _TypeAlias = _typing.Literal["pyannote"]  # noqa: Y015
+    _WhichOneofReturnType_voice_activity_detection: _TypeAlias = _typing.Literal["pyannote", "silero"]  # noqa: Y015
     _WhichOneofArgType_voice_activity_detection: _TypeAlias = _typing.Literal["voice_activity_detection", b"voice_activity_detection"]  # noqa: Y015
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__acoustic_model_lookahead) -> _WhichOneofReturnType__acoustic_model_lookahead | None: ...
     @_typing.overload
     def WhichOneof(self, oneof_group: _WhichOneofArgType__language) -> _WhichOneofReturnType__language | None: ...
     @_typing.overload
@@ -737,6 +777,7 @@ class TranscriptionReturnOptions(_message.Message):
     RETURN_WORD_TIMING_FIELD_NUMBER: _builtins.int
     RETURN_END_OF_SPEECH_CANDIDATE_FIELD_NUMBER: _builtins.int
     RETURN_TURN_DECISIONS_FIELD_NUMBER: _builtins.int
+    RETURN_PROCESSING_METRICS_FIELD_NUMBER: _builtins.int
     return_start_of_speech: _builtins.bool
     """should server make response indicating that the beginning of the speech was detected"""
     return_audio: _builtins.bool
@@ -770,6 +811,18 @@ class TranscriptionReturnOptions(_message.Message):
     <code>return_options</code> block replaces every return option at once and must repeat this field. Defaults to
     false: no decision is sent, exactly as before this field existed.
     """
+    return_processing_metrics: _builtins.bool
+    """Optional. Whether the server reports what each of its processing steps measured and decided
+    (<code>ProcessingMetrics</code>): audio pre-processing, voice activity detection, acoustic model calls, word
+    timing, turn detection, target speaker detection, post-processing and the response itself, each with its
+    latency, its score and threshold where the component has one, and its decision. Used in TranscribeStream
+    (<code>TranscribeStreamResponse.processing_metrics</code>) and TranscribeFile
+    (<code>TranscribeFileResponse.processing_metrics</code>). Meant for diagnosis and benchmarks; the server measures
+    with timers only and makes no extra model call for it. Fixed per stream like
+    <code>return_end_of_speech_candidate</code>: a later <code>return_options</code> block replaces every return
+    option at once and must repeat this field. Defaults to false: no metrics are collected or sent, exactly as
+    before this field existed. (Field 10 is <code>return_turn_decisions</code> of ondewo-s2t-api 7.7.0.)
+    """
     def __init__(
         self,
         *,
@@ -783,10 +836,11 @@ class TranscriptionReturnOptions(_message.Message):
         return_word_timing: _builtins.bool = ...,
         return_end_of_speech_candidate: _builtins.bool = ...,
         return_turn_decisions: _builtins.bool = ...,
+        return_processing_metrics: _builtins.bool = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["return_alternative_transcriptions", b"return_alternative_transcriptions", "return_alternative_transcriptions_nr", b"return_alternative_transcriptions_nr", "return_alternative_words", b"return_alternative_words", "return_alternative_words_nr", b"return_alternative_words_nr", "return_audio", b"return_audio", "return_confidence_score", b"return_confidence_score", "return_end_of_speech_candidate", b"return_end_of_speech_candidate", "return_start_of_speech", b"return_start_of_speech", "return_turn_decisions", b"return_turn_decisions", "return_word_timing", b"return_word_timing"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["return_alternative_transcriptions", b"return_alternative_transcriptions", "return_alternative_transcriptions_nr", b"return_alternative_transcriptions_nr", "return_alternative_words", b"return_alternative_words", "return_alternative_words_nr", b"return_alternative_words_nr", "return_audio", b"return_audio", "return_confidence_score", b"return_confidence_score", "return_end_of_speech_candidate", b"return_end_of_speech_candidate", "return_processing_metrics", b"return_processing_metrics", "return_start_of_speech", b"return_start_of_speech", "return_turn_decisions", b"return_turn_decisions", "return_word_timing", b"return_word_timing"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -918,11 +972,19 @@ class Transcription(_message.Message):
     CONFIDENCE_SCORE_FIELD_NUMBER: _builtins.int
     WORDS_FIELD_NUMBER: _builtins.int
     ALTERNATIVES_FIELD_NUMBER: _builtins.int
+    DETECTED_LANGUAGE_FIELD_NUMBER: _builtins.int
     transcription: _builtins.str
     """The transcribed text"""
     confidence_score: _builtins.float
     """The corresponding confidence score. The confidence estimate between 0.0 and 1.0. A higher number
     indicates an estimated greater likelihood that the recognized words are correct.
+    """
+    detected_language: _builtins.str
+    """The language the acoustic model detected in the audio of this transcription, as a locale such as
+    &apos;de-DE&apos;. Set by acoustic models that detect the language (nemotron-3.5-asr-streaming, mainly with
+    <code>TranscribeRequestConfig.language</code> &apos;auto&apos;: the language of the last sentence it
+    finished, after its terminal punctuation). Empty when the model detected none (e.g. no sentence finished yet in
+    a non-final transcription) or does not detect languages.
     """
     @_builtins.property
     def words(self) -> _containers.RepeatedCompositeFieldContainer[Global___WordDetail]:
@@ -939,10 +1001,11 @@ class Transcription(_message.Message):
         confidence_score: _builtins.float = ...,
         words: _abc.Iterable[Global___WordDetail] | None = ...,
         alternatives: _abc.Iterable[Global___TranscriptionAlternative] | None = ...,
+        detected_language: _builtins.str = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["alternatives", b"alternatives", "confidence_score", b"confidence_score", "transcription", b"transcription", "words", b"words"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["alternatives", b"alternatives", "confidence_score", b"confidence_score", "detected_language", b"detected_language", "transcription", b"transcription", "words", b"words"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -1108,6 +1171,7 @@ class TranscribeStreamResponse(_message.Message):
     AUDIO_UUID_FIELD_NUMBER: _builtins.int
     END_OF_SPEECH_CANDIDATE_FIELD_NUMBER: _builtins.int
     TURN_DECISION_FIELD_NUMBER: _builtins.int
+    PROCESSING_METRICS_FIELD_NUMBER: _builtins.int
     CONFIG_FIELD_NUMBER: _builtins.int
     time: _builtins.float
     """The time the transcription took"""
@@ -1153,6 +1217,17 @@ class TranscribeStreamResponse(_message.Message):
         """
 
     @_builtins.property
+    def processing_metrics(self) -> Global___ProcessingMetrics:
+        """What the server's processing steps measured and decided for this response. Sent only when the request set
+        <code>TranscriptionReturnOptions.return_processing_metrics</code>, on every response of the stream. A non-final
+        response carries the steps recorded since the previous response; a final carries every step of its utterance,
+        i.e. every step since the previous final, including those already sent on the utterance's non-final responses,
+        so a final alone describes its utterance completely. Steps of chunks that sent no response (silence between
+        utterances, a buffered chunk) are carried by the next response. Unset otherwise. (Field 10 is
+        <code>turn_decision</code> of ondewo-s2t-api 7.7.0.)
+        """
+
+    @_builtins.property
     def config(self) -> Global___TranscribeRequestConfig:
         """The configuration for the transcription"""
 
@@ -1168,11 +1243,12 @@ class TranscribeStreamResponse(_message.Message):
         audio_uuid: _builtins.str = ...,
         end_of_speech_candidate: _builtins.bool = ...,
         turn_decision: Global___TurnDecision | None = ...,
+        processing_metrics: Global___ProcessingMetrics | None = ...,
         config: Global___TranscribeRequestConfig | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["config", b"config", "oneof_config", b"oneof_config", "turn_decision", b"turn_decision"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["config", b"config", "oneof_config", b"oneof_config", "processing_metrics", b"processing_metrics", "turn_decision", b"turn_decision"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["audio", b"audio", "audio_uuid", b"audio_uuid", "config", b"config", "end_of_speech_candidate", b"end_of_speech_candidate", "final", b"final", "oneof_config", b"oneof_config", "return_audio", b"return_audio", "time", b"time", "transcriptions", b"transcriptions", "turn_decision", b"turn_decision", "utterance_start", b"utterance_start"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["audio", b"audio", "audio_uuid", b"audio_uuid", "config", b"config", "end_of_speech_candidate", b"end_of_speech_candidate", "final", b"final", "oneof_config", b"oneof_config", "processing_metrics", b"processing_metrics", "return_audio", b"return_audio", "time", b"time", "transcriptions", b"transcriptions", "turn_decision", b"turn_decision", "utterance_start", b"utterance_start"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     _WhichOneofReturnType_oneof_config: _TypeAlias = _typing.Literal["config"]  # noqa: Y015
     _WhichOneofArgType_oneof_config: _TypeAlias = _typing.Literal["oneof_config", b"oneof_config"]  # noqa: Y015
@@ -1398,6 +1474,7 @@ class TranscribeFileResponse(_message.Message):
     TRANSCRIPTIONS_FIELD_NUMBER: _builtins.int
     TIME_FIELD_NUMBER: _builtins.int
     AUDIO_UUID_FIELD_NUMBER: _builtins.int
+    PROCESSING_METRICS_FIELD_NUMBER: _builtins.int
     time: _builtins.float
     """The time the transcription took"""
     audio_uuid: _builtins.str
@@ -1406,20 +1483,171 @@ class TranscribeFileResponse(_message.Message):
     def transcriptions(self) -> _containers.RepeatedCompositeFieldContainer[Global___Transcription]:
         """List of transcriptions with confidence level"""
 
+    @_builtins.property
+    def processing_metrics(self) -> Global___ProcessingMetrics:
+        """What the server's processing steps measured and decided for this file: every step of the request. Sent only
+        when the request set <code>TranscriptionReturnOptions.return_processing_metrics</code>; unset otherwise.
+        """
+
     def __init__(
         self,
         *,
         transcriptions: _abc.Iterable[Global___Transcription] | None = ...,
         time: _builtins.float = ...,
         audio_uuid: _builtins.str = ...,
+        processing_metrics: Global___ProcessingMetrics | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["processing_metrics", b"processing_metrics"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["audio_uuid", b"audio_uuid", "time", b"time", "transcriptions", b"transcriptions"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["audio_uuid", b"audio_uuid", "processing_metrics", b"processing_metrics", "time", b"time", "transcriptions", b"transcriptions"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___TranscribeFileResponse: _TypeAlias = TranscribeFileResponse  # noqa: Y015
+
+@_typing.final
+class ProcessingMetrics(_message.Message):
+    """///////////////////////
+    PROCESSING METRICS  //
+    ///////////////////////
+
+    ProcessingMetrics are the measurements and decisions of the server's processing steps for one response (<code>TranscribeStreamResponse.processing_metrics</code>, <code>TranscribeFileResponse.processing_metrics</code>), requested with <code>TranscriptionReturnOptions.return_processing_metrics</code>. Each step is one call of one component, in the order the server ran them. The server collects them with timers only, at no extra model call.
+    """
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    STEPS_FIELD_NUMBER: _builtins.int
+    DROPPED_STEPS_FIELD_NUMBER: _builtins.int
+    AUDIO_RECEIVED_SECONDS_FIELD_NUMBER: _builtins.int
+    ELAPSED_SECONDS_FIELD_NUMBER: _builtins.int
+    dropped_steps: _builtins.int
+    """Steps recorded but not sent, because the steps of one utterance exceeded the server's cap (the oldest ones are
+    dropped first, e.g. voice activity searches of a long silence). 0 normally.
+    """
+    audio_received_seconds: _builtins.float
+    """Seconds of audio the server had received when it built this response (TranscribeFile: the file's duration)."""
+    elapsed_seconds: _builtins.float
+    """Seconds since the request started (the stream's first request, or the file request) when the server built
+    this response. For a client that streams in real time, <code>elapsed_seconds - audio_received_seconds</code> is
+    how far the server lags behind the audio.
+    """
+    @_builtins.property
+    def steps(self) -> _containers.RepeatedCompositeFieldContainer[Global___ProcessingStep]:
+        """The steps, in the order they started. Which steps a response carries: see the field that holds this message."""
+
+    def __init__(
+        self,
+        *,
+        steps: _abc.Iterable[Global___ProcessingStep] | None = ...,
+        dropped_steps: _builtins.int = ...,
+        audio_received_seconds: _builtins.float = ...,
+        elapsed_seconds: _builtins.float = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["audio_received_seconds", b"audio_received_seconds", "dropped_steps", b"dropped_steps", "elapsed_seconds", b"elapsed_seconds", "steps", b"steps"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+Global___ProcessingMetrics: _TypeAlias = ProcessingMetrics  # noqa: Y015
+
+@_typing.final
+class ProcessingStep(_message.Message):
+    """ProcessingStep is one call of one processing component of the server: what it took, what it scored and what it decided. The component and step names and the decision values are listed in the ondewo-s2t documentation (<code>docs/PROCESSING_METRICS.md</code>); a newer server may add names, so a client must accept unknown ones."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    @_typing.final
+    class DetailsEntry(_message.Message):
+        DESCRIPTOR: _descriptor.Descriptor
+
+        KEY_FIELD_NUMBER: _builtins.int
+        VALUE_FIELD_NUMBER: _builtins.int
+        key: _builtins.str
+        value: _builtins.str
+        def __init__(
+            self,
+            *,
+            key: _builtins.str = ...,
+            value: _builtins.str = ...,
+        ) -> None: ...
+        _HasFieldArgType: _TypeAlias = _Never  # noqa: Y015
+        def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+        _ClearFieldArgType: _TypeAlias = _typing.Literal["key", b"key", "value", b"value"]  # noqa: Y015
+        def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+        def WhichOneof(self, oneof_group: _Never) -> None: ...
+
+    COMPONENT_FIELD_NUMBER: _builtins.int
+    STEP_FIELD_NUMBER: _builtins.int
+    STREAM_TIME_SECONDS_FIELD_NUMBER: _builtins.int
+    START_SECONDS_FIELD_NUMBER: _builtins.int
+    DURATION_MS_FIELD_NUMBER: _builtins.int
+    SCORE_FIELD_NUMBER: _builtins.int
+    THRESHOLD_FIELD_NUMBER: _builtins.int
+    DECISION_FIELD_NUMBER: _builtins.int
+    DETAILS_FIELD_NUMBER: _builtins.int
+    component: _builtins.str
+    """The component, e.g. <code>preprocessing</code>, <code>vad</code>, <code>acoustic_model</code>,
+    <code>word_timing</code>, <code>turn_detection</code>, <code>target_speaker_detection</code>,
+    <code>postprocessing</code>, <code>utterance</code>, <code>response</code>.
+    """
+    step: _builtins.str
+    """The step within the component, e.g. <code>end_search</code> of <code>vad</code>, <code>partial</code> or
+    <code>final</code> of <code>acoustic_model</code>, <code>verdict</code> of <code>turn_detection</code>.
+    """
+    stream_time_seconds: _builtins.float
+    """Seconds of audio of the stream the server had processed when the step ran (the end of the newest processed
+    chunk; TranscribeFile: the file's duration).
+    """
+    start_seconds: _builtins.float
+    """When the step started, in seconds since the request started."""
+    duration_ms: _builtins.float
+    """How long the step took, in milliseconds (wall clock, including waiting for a remote model)."""
+    score: _builtins.float
+    """The component's score where it has one: the end-of-turn probability of a turn detector, the speaker
+    similarity of target speaker detection, the confidence of an acoustic model that returns one. Unset otherwise.
+    """
+    threshold: _builtins.float
+    """The threshold the score was compared with, where the decision is a threshold on the score. Unset otherwise."""
+    decision: _builtins.str
+    """What the step decided, e.g. <code>found</code> / <code>not_found</code> (voice activity detection),
+    <code>finished</code> / <code>not_finished</code> (turn detection), <code>accepted</code> /
+    <code>rejected</code> (target speaker detection), <code>changed</code> / <code>unchanged</code>
+    (post-processing). Empty for a step that only measures.
+    """
+    @_builtins.property
+    def details(self) -> _containers.ScalarMap[_builtins.str, _builtins.str]:
+        """Further measurements of the step as text, e.g. <code>audio_seconds</code>, <code>model</code>,
+        <code>boundary_seconds</code>. Never the transcription or any other content of the caller's speech.
+        """
+
+    def __init__(
+        self,
+        *,
+        component: _builtins.str = ...,
+        step: _builtins.str = ...,
+        stream_time_seconds: _builtins.float = ...,
+        start_seconds: _builtins.float = ...,
+        duration_ms: _builtins.float = ...,
+        score: _builtins.float | None = ...,
+        threshold: _builtins.float | None = ...,
+        decision: _builtins.str = ...,
+        details: _abc.Mapping[_builtins.str, _builtins.str] | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["_score", b"_score", "_threshold", b"_threshold", "score", b"score", "threshold", b"threshold"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["_score", b"_score", "_threshold", b"_threshold", "component", b"component", "decision", b"decision", "details", b"details", "duration_ms", b"duration_ms", "score", b"score", "start_seconds", b"start_seconds", "step", b"step", "stream_time_seconds", b"stream_time_seconds", "threshold", b"threshold"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    _WhichOneofReturnType__score: _TypeAlias = _typing.Literal["score"]  # noqa: Y015
+    _WhichOneofArgType__score: _TypeAlias = _typing.Literal["_score", b"_score"]  # noqa: Y015
+    _WhichOneofReturnType__threshold: _TypeAlias = _typing.Literal["threshold"]  # noqa: Y015
+    _WhichOneofArgType__threshold: _TypeAlias = _typing.Literal["_threshold", b"_threshold"]  # noqa: Y015
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__score) -> _WhichOneofReturnType__score | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__threshold) -> _WhichOneofReturnType__threshold | None: ...
+
+Global___ProcessingStep: _TypeAlias = ProcessingStep  # noqa: Y015
 
 @_typing.final
 class S2tPipelineId(_message.Message):
@@ -1820,6 +2048,7 @@ class AcousticModels(_message.Message):
     S2T_CLOUD_SERVICE_GOOGLE_FIELD_NUMBER: _builtins.int
     S2T_CLOUD_SERVICE_MICROSOFT_FIELD_NUMBER: _builtins.int
     PARAKEET_FIELD_NUMBER: _builtins.int
+    NEMOTRON_STREAMING_FIELD_NUMBER: _builtins.int
     type: _builtins.str
     """Type of the acoustic model."""
     @_builtins.property
@@ -1858,6 +2087,12 @@ class AcousticModels(_message.Message):
     def parakeet(self) -> Global___Parakeet:
         """Configuration for the Parakeet model."""
 
+    @_builtins.property
+    def nemotron_streaming(self) -> Global___NemotronStreaming:
+        """Configuration for native cache-aware streaming of nemotron-3.5-asr-streaming (acoustic model type
+        <code>nemotron_streaming</code>). Set only on a pipeline of that type; unset on every other pipeline.
+        """
+
     def __init__(
         self,
         *,
@@ -1871,10 +2106,11 @@ class AcousticModels(_message.Message):
         s2t_cloud_service_google: Global___S2tCloudServiceGoogle | None = ...,
         s2t_cloud_service_microsoft: Global___S2tCloudServiceMicrosoft | None = ...,
         parakeet: Global___Parakeet | None = ...,
+        nemotron_streaming: Global___NemotronStreaming | None = ...,
     ) -> None: ...
-    _HasFieldArgType: _TypeAlias = _typing.Literal["parakeet", b"parakeet", "s2t_cloud_service_amazon", b"s2t_cloud_service_amazon", "s2t_cloud_service_deepgram", b"s2t_cloud_service_deepgram", "s2t_cloud_service_google", b"s2t_cloud_service_google", "s2t_cloud_service_microsoft", b"s2t_cloud_service_microsoft", "wav2vec", b"wav2vec", "wav2vec_triton", b"wav2vec_triton", "whisper", b"whisper", "whisper_triton", b"whisper_triton"]  # noqa: Y015
+    _HasFieldArgType: _TypeAlias = _typing.Literal["nemotron_streaming", b"nemotron_streaming", "parakeet", b"parakeet", "s2t_cloud_service_amazon", b"s2t_cloud_service_amazon", "s2t_cloud_service_deepgram", b"s2t_cloud_service_deepgram", "s2t_cloud_service_google", b"s2t_cloud_service_google", "s2t_cloud_service_microsoft", b"s2t_cloud_service_microsoft", "wav2vec", b"wav2vec", "wav2vec_triton", b"wav2vec_triton", "whisper", b"whisper", "whisper_triton", b"whisper_triton"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["parakeet", b"parakeet", "s2t_cloud_service_amazon", b"s2t_cloud_service_amazon", "s2t_cloud_service_deepgram", b"s2t_cloud_service_deepgram", "s2t_cloud_service_google", b"s2t_cloud_service_google", "s2t_cloud_service_microsoft", b"s2t_cloud_service_microsoft", "type", b"type", "wav2vec", b"wav2vec", "wav2vec_triton", b"wav2vec_triton", "whisper", b"whisper", "whisper_triton", b"whisper_triton"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["nemotron_streaming", b"nemotron_streaming", "parakeet", b"parakeet", "s2t_cloud_service_amazon", b"s2t_cloud_service_amazon", "s2t_cloud_service_deepgram", b"s2t_cloud_service_deepgram", "s2t_cloud_service_google", b"s2t_cloud_service_google", "s2t_cloud_service_microsoft", b"s2t_cloud_service_microsoft", "type", b"type", "wav2vec", b"wav2vec", "wav2vec_triton", b"wav2vec_triton", "whisper", b"whisper", "whisper_triton", b"whisper_triton"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
@@ -2284,6 +2520,125 @@ class Parakeet(_message.Message):
     def WhichOneof(self, oneof_group: _Never) -> None: ...
 
 Global___Parakeet: _TypeAlias = Parakeet  # noqa: Y015
+
+@_typing.final
+class NemotronStreaming(_message.Message):
+    """NemotronStreaming contains the configuration of native cache-aware streaming of nemotron-3.5-asr-streaming on Triton (acoustic model type <code>nemotron_streaming</code>): a stream keeps one Triton sequence per utterance open on the streaming model and sends every audio chunk to it once, instead of re-transcribing the growing utterance. The offline model serves everything else: the fallback when a sequence fails, the word timings of a final, and the non-streaming endpoints. Both models must be served by the same Triton inference server."""
+
+    DESCRIPTOR: _descriptor.Descriptor
+
+    TRITON_MODEL_NAME_FIELD_NUMBER: _builtins.int
+    TRITON_MODEL_VERSION_FIELD_NUMBER: _builtins.int
+    OFFLINE_TRITON_MODEL_NAME_FIELD_NUMBER: _builtins.int
+    OFFLINE_TRITON_MODEL_VERSION_FIELD_NUMBER: _builtins.int
+    CHECK_STATUS_TIMEOUT_FIELD_NUMBER: _builtins.int
+    TRITON_SERVER_HOST_FIELD_NUMBER: _builtins.int
+    TRITON_SERVER_PORT_FIELD_NUMBER: _builtins.int
+    LANGUAGE_FIELD_NUMBER: _builtins.int
+    LOOKAHEAD_FIELD_NUMBER: _builtins.int
+    WORD_TIMING_FIELD_NUMBER: _builtins.int
+    FINAL_FROM_OFFLINE_FIELD_NUMBER: _builtins.int
+    APPLY_TRANSCRIBE_NOT_FINAL_PERIOD_FIELD_NUMBER: _builtins.int
+    REQUEST_TIMEOUT_SECONDS_FIELD_NUMBER: _builtins.int
+    triton_model_name: _builtins.str
+    """Name of the Triton streaming model (sequence batcher; inputs <code>audio_chunk</code>, <code>language</code>,
+    <code>lookahead</code>, output <code>transcription</code>: the whole text of the sequence so far, and
+    optionally <code>detected_language</code>).
+    """
+    triton_model_version: _builtins.str
+    """Version of the Triton streaming model. Unset: &quot;1&quot;."""
+    offline_triton_model_name: _builtins.str
+    """Name of the Triton offline model, with the input and output contract of the Parakeet model."""
+    offline_triton_model_version: _builtins.str
+    """Version of the Triton offline model. Unset: &quot;1&quot;."""
+    check_status_timeout: _builtins.int
+    """Timeout in seconds for checking the status of both models at start-up. Unset: 2."""
+    triton_server_host: _builtins.str
+    """Host name of the triton inference server that serves both models"""
+    triton_server_port: _builtins.int
+    """Port number of the triton inference server that serves both models. Unset: 8001."""
+    language: _builtins.str
+    """Language prompt sent at the start of each sequence: a locale of the model (BCP-47, e.g. &apos;de-DE&apos;)
+    or &apos;auto&apos;. Unset: &apos;de-DE&apos;. A request overrides it with
+    <code>TranscribeRequestConfig.language</code>.
+    """
+    lookahead: _builtins.int
+    """Right context of the streaming model in 80 ms frames (0, 1, 3, 6 or 13; chunks of 80, 160, 320, 560 or
+    1120 ms), sent at the start of each sequence. Unset: the default of the model. A request overrides it with
+    <code>TranscribeRequestConfig.acoustic_model_lookahead</code>.
+    """
+    word_timing: _builtins.str
+    """Where the word timings of a final come from: &apos;offline&apos; (one offline transcription of the utterance,
+    run concurrently with the end of the sequence, only when the client asks for word timings) or
+    &apos;none&apos; (no word timings). Unset: &apos;offline&apos;.
+    """
+    final_from_offline: _builtins.bool
+    """Take the text of every final from the offline transcription too (one offline call per final, whether or not
+    word timings are asked for). Defaults to false: the final is the text of the streaming model.
+    """
+    apply_transcribe_not_final_period: _builtins.bool
+    """Emit a non-final transcription at most once per <code>transcribe_not_final_period_seconds</code> of audio.
+    Defaults to false: a non-final transcription after every processed audio chunk whose text changed.
+    """
+    request_timeout_seconds: _builtins.float
+    """Client timeout in seconds of one request to the streaming model; a timeout counts as a failure of the
+    sequence (fallback to the offline model). Must be positive. Unset: 10.
+    """
+    def __init__(
+        self,
+        *,
+        triton_model_name: _builtins.str = ...,
+        triton_model_version: _builtins.str | None = ...,
+        offline_triton_model_name: _builtins.str = ...,
+        offline_triton_model_version: _builtins.str | None = ...,
+        check_status_timeout: _builtins.int | None = ...,
+        triton_server_host: _builtins.str = ...,
+        triton_server_port: _builtins.int | None = ...,
+        language: _builtins.str | None = ...,
+        lookahead: _builtins.int | None = ...,
+        word_timing: _builtins.str | None = ...,
+        final_from_offline: _builtins.bool = ...,
+        apply_transcribe_not_final_period: _builtins.bool = ...,
+        request_timeout_seconds: _builtins.float | None = ...,
+    ) -> None: ...
+    _HasFieldArgType: _TypeAlias = _typing.Literal["_check_status_timeout", b"_check_status_timeout", "_language", b"_language", "_lookahead", b"_lookahead", "_offline_triton_model_version", b"_offline_triton_model_version", "_request_timeout_seconds", b"_request_timeout_seconds", "_triton_model_version", b"_triton_model_version", "_triton_server_port", b"_triton_server_port", "_word_timing", b"_word_timing", "check_status_timeout", b"check_status_timeout", "language", b"language", "lookahead", b"lookahead", "offline_triton_model_version", b"offline_triton_model_version", "request_timeout_seconds", b"request_timeout_seconds", "triton_model_version", b"triton_model_version", "triton_server_port", b"triton_server_port", "word_timing", b"word_timing"]  # noqa: Y015
+    def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["_check_status_timeout", b"_check_status_timeout", "_language", b"_language", "_lookahead", b"_lookahead", "_offline_triton_model_version", b"_offline_triton_model_version", "_request_timeout_seconds", b"_request_timeout_seconds", "_triton_model_version", b"_triton_model_version", "_triton_server_port", b"_triton_server_port", "_word_timing", b"_word_timing", "apply_transcribe_not_final_period", b"apply_transcribe_not_final_period", "check_status_timeout", b"check_status_timeout", "final_from_offline", b"final_from_offline", "language", b"language", "lookahead", b"lookahead", "offline_triton_model_name", b"offline_triton_model_name", "offline_triton_model_version", b"offline_triton_model_version", "request_timeout_seconds", b"request_timeout_seconds", "triton_model_name", b"triton_model_name", "triton_model_version", b"triton_model_version", "triton_server_host", b"triton_server_host", "triton_server_port", b"triton_server_port", "word_timing", b"word_timing"]  # noqa: Y015
+    def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
+    _WhichOneofReturnType__check_status_timeout: _TypeAlias = _typing.Literal["check_status_timeout"]  # noqa: Y015
+    _WhichOneofArgType__check_status_timeout: _TypeAlias = _typing.Literal["_check_status_timeout", b"_check_status_timeout"]  # noqa: Y015
+    _WhichOneofReturnType__language: _TypeAlias = _typing.Literal["language"]  # noqa: Y015
+    _WhichOneofArgType__language: _TypeAlias = _typing.Literal["_language", b"_language"]  # noqa: Y015
+    _WhichOneofReturnType__lookahead: _TypeAlias = _typing.Literal["lookahead"]  # noqa: Y015
+    _WhichOneofArgType__lookahead: _TypeAlias = _typing.Literal["_lookahead", b"_lookahead"]  # noqa: Y015
+    _WhichOneofReturnType__offline_triton_model_version: _TypeAlias = _typing.Literal["offline_triton_model_version"]  # noqa: Y015
+    _WhichOneofArgType__offline_triton_model_version: _TypeAlias = _typing.Literal["_offline_triton_model_version", b"_offline_triton_model_version"]  # noqa: Y015
+    _WhichOneofReturnType__request_timeout_seconds: _TypeAlias = _typing.Literal["request_timeout_seconds"]  # noqa: Y015
+    _WhichOneofArgType__request_timeout_seconds: _TypeAlias = _typing.Literal["_request_timeout_seconds", b"_request_timeout_seconds"]  # noqa: Y015
+    _WhichOneofReturnType__triton_model_version: _TypeAlias = _typing.Literal["triton_model_version"]  # noqa: Y015
+    _WhichOneofArgType__triton_model_version: _TypeAlias = _typing.Literal["_triton_model_version", b"_triton_model_version"]  # noqa: Y015
+    _WhichOneofReturnType__triton_server_port: _TypeAlias = _typing.Literal["triton_server_port"]  # noqa: Y015
+    _WhichOneofArgType__triton_server_port: _TypeAlias = _typing.Literal["_triton_server_port", b"_triton_server_port"]  # noqa: Y015
+    _WhichOneofReturnType__word_timing: _TypeAlias = _typing.Literal["word_timing"]  # noqa: Y015
+    _WhichOneofArgType__word_timing: _TypeAlias = _typing.Literal["_word_timing", b"_word_timing"]  # noqa: Y015
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__check_status_timeout) -> _WhichOneofReturnType__check_status_timeout | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__language) -> _WhichOneofReturnType__language | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__lookahead) -> _WhichOneofReturnType__lookahead | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__offline_triton_model_version) -> _WhichOneofReturnType__offline_triton_model_version | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__request_timeout_seconds) -> _WhichOneofReturnType__request_timeout_seconds | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__triton_model_version) -> _WhichOneofReturnType__triton_model_version | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__triton_server_port) -> _WhichOneofReturnType__triton_server_port | None: ...
+    @_typing.overload
+    def WhichOneof(self, oneof_group: _WhichOneofArgType__word_timing) -> _WhichOneofReturnType__word_timing | None: ...
+
+Global___NemotronStreaming: _TypeAlias = NemotronStreaming  # noqa: Y015
 
 @_typing.final
 class PtFiles(_message.Message):
